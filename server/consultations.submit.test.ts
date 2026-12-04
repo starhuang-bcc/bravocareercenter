@@ -63,7 +63,28 @@ describe("consultations.submit", () => {
         subject: expect.stringContaining("預約申請"),
       }),
     );
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({
+      to: "test@example.com",
+      requireSmtp: true,
+      content: expect.stringContaining("016-03-500813-0"),
+    }));
+    expect(sendEmail).toHaveBeenCalledTimes(2);
     expect(notifyOwner).toHaveBeenCalledOnce();
+  });
+
+  it("includes the new onsite address without bank details in the applicant email", async () => {
+    const caller = appRouter.createCaller(createPublicContext());
+    await caller.consultations.submit({
+      name: "王小明", email: "test@example.com", phone: "0912345678",
+      serviceType: "bravo", consultationMode: "in_person",
+      preferredTimes: ["平日晚上 18:00–21:00"],
+    });
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+    for (const [payload] of sendEmail.mock.calls as unknown as [{ content: string }][]) {
+      expect(payload.content).toContain("臺北市中山區復興北路48號10樓");
+      expect(payload.content).toContain("NT$1,000");
+      expect(payload.content).not.toContain("016-03-500813-0");
+    }
   });
 
   it("rejects a request without a preferred time", async () => {
@@ -74,7 +95,7 @@ describe("consultations.submit", () => {
         name: "王小明",
         email: "test@example.com",
         phone: "0912345678",
-        serviceType: "dream",
+        serviceType: "bravo",
         consultationMode: "in_person",
         preferredTimes: [],
       }),
