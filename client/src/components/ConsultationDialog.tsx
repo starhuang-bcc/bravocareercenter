@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, ArrowUpRight } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { consultationBookingLink, consultationLogoUrl, consultationDetails, consultationOptions, type ConsultationOptionId } from "@shared/consultation";
+import { consultationLogoUrl, consultationDetails, consultationOptions, type ConsultationOptionId } from "@shared/consultation";
 
 const TIMES = [
   "平日白天 10:00–17:00",
@@ -177,19 +177,6 @@ export function ConsultationDialog({
                   <strong className="font-semibold text-[#172033]">諮詢地點：</strong>
                   <span>{form.consultationMode === "online" ? "Google Meet" : "臺北市中山區復興北路48號10樓"}</span>
                 </p>
-                {form.consultationMode === "online" && (
-                  <div className="pt-2">
-                    <a
-                      href={consultationBookingLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#b9cdea] bg-white px-4 py-2.5 font-sans-tc text-sm font-bold text-[#1f5db6] shadow-2xs transition-all hover:bg-[#f8fbff] hover:shadow-xs"
-                    >
-                      諮詢後付款連結
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </a>
-                  </div>
-                )}
               </div>
 
               {/* Booking Form */}
