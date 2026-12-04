@@ -287,6 +287,10 @@ ${input.message}
       .mutation(async ({ input }) => {
         const service = input.serviceType === "career" ? "職涯諮詢" : "築夢諮詢";
         const mode = input.consultationMode === "online" ? "線上（Google Meet）" : "現場諮詢";
+        const online = input.consultationMode === "online";
+        const location = online ? "Google Meet（會議連結另行通知）" : "臺北市中山區復興北路48號10樓";
+        const fee = online ? "NT$800" : "NT$1,000";
+        const payment = online ? "諮詢後匯款" : "諮詢後現場付款";
         const created = await createConsultationRequest({
           name: input.name,
           email: input.email,
@@ -311,6 +315,9 @@ ${input.message}
           `**Email**：${input.email}`,
           `**電話**：${input.phone}`,
           `**諮詢方式**：${mode}`,
+          `**諮詢地點**：${location}`,
+          `**諮詢費用**：${fee}`,
+          `**付款方式**：${payment}`,
           `**偏好時段**：${input.preferredTimes.join("、")}`,
           `**討論主題**：${input.message || "未填寫"}`,
           `**申請編號**：${created.id}`,
@@ -333,6 +340,11 @@ ${input.message}
           ``,
           `服務項目：${service}`,
           `諮詢方式：${mode}`,
+          "諮詢時間：60分鐘",
+          `諮詢地點：${location}`,
+          `諮詢費用：${fee}`,
+          `付款方式：${payment}`,
+          ...(online ? ["銀行：國泰世華銀行 光復分行", "銀行代碼：013", "帳號：016-03-500813-0", "戶名：築夢人生涯諮詢服務有限公司"] : []),
           `偏好時段：${input.preferredTimes.join("、")}`,
           `申請編號：${created.id}`,
           ``,
