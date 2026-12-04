@@ -5,6 +5,7 @@ export type EmailPayload = {
   to: string;
   subject: string;
   content: string;
+  requireSmtp?: boolean;
 };
 
 /**
@@ -37,7 +38,7 @@ export async function sendEmail(payload: EmailPayload): Promise<boolean> {
         to: payload.to,
         subject: payload.subject,
         text: payload.content,
-        html: `<div style="font-family: sans-serif; line-height: 1.6; color: #333;">${payload.content.replace(/\n/g, "<br>")}</div>`,
+        html: `<div style="font-family: sans-serif; line-height: 1.6; color: #333;">${payload.content.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>")}</div>`,
       });
 
       console.log(`[Email] Successfully sent SMTP email to ${payload.to} via star.huang`);
@@ -71,5 +72,5 @@ ${payload.content}
     console.error("[Email] Failed to notify owner fallback:", error);
   }
 
-  return smtpSuccess || true;
+  return payload.requireSmtp ? smtpSuccess : true;
 }

@@ -278,6 +278,10 @@ ${replyContent}
       .mutation(async ({ input }) => {
         const service = input.serviceType === "career" ? "職涯諮詢" : "築夢諮詢";
         const mode = input.consultationMode === "online" ? "線上（Google Meet）" : "現場諮詢";
+        const online = input.consultationMode === "online";
+        const location = online ? "Google Meet（會議連結另行通知）" : "臺北市中山區復興北路48號10樓";
+        const fee = online ? "NT$800" : "NT$1,000";
+        const payment = online ? "諮詢後匯款" : "諮詢後現場付款";
         const created = await createConsultationRequest({
           name: input.name,
           email: input.email,
@@ -302,6 +306,9 @@ ${replyContent}
           `**Email**：${input.email}`,
           `**電話**：${input.phone}`,
           `**諮詢方式**：${mode}`,
+          `**諮詢地點**：${location}`,
+          `**諮詢費用**：${fee}`,
+          `**付款方式**：${payment}`,
           `**偏好時段**：${input.preferredTimes.join("、")}`,
           `**討論主題**：${input.message || "未填寫"}`,
           `**申請編號**：${created.id}`,
@@ -322,6 +329,45 @@ ${replyContent}
           });
         } catch (error) {
           console.error("[Consultations] Failed to send notification or email:", error);
+        }
+
+        // Send the applicant acknowledgement independently of internal notification.
+        const confirmationContent = [
+          "您好：",
+          "",
+          "感謝您預約 BRAVO Career Center 生涯諮詢服務，我們已收到您的預約申請。",
+          "",
+          `服務項目：${service}`,
+          `諮詢方式：${mode}`,
+          "諮詢時間：60分鐘",
+          `諮詢費用：${fee}`,
+          `諮詢地點：${location}`,
+          `付款方式：${payment}`,
+          ...(online ? [
+            "銀行：國泰世華銀行 光復分行",
+            "銀行代碼：013",
+            "帳號：016-03-500813-0",
+            "戶名：築夢人生涯諮詢服務有限公司",
+          ] : []),
+          `偏好時段：${input.preferredTimes.join("、")}`,
+          `申請編號：${created.id}`,
+          "",
+          "本信為申請收件確認，並非正式時段確認。我們將於2個工作天內與您聯繫安排。",
+          "",
+          "BRAVO Career Center",
+          "career@bravocareercenter.com",
+          "https://bravocareercenter.com",
+        ].join("\n");
+        try {
+          const sent = await sendEmail({
+            to: input.email,
+            subject: `BRAVO Career Center｜${service}預約申請確認`,
+            content: confirmationContent,
+            requireSmtp: true,
+          });
+          if (!sent) console.error("[Consultations] Applicant confirmation email not delivered");
+        } catch (error) {
+          console.error("[Consultations] Applicant confirmation email failed:", error);
         }
 
         return { success: true, requestId: created.id, notified } as const;
