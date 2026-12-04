@@ -171,7 +171,7 @@ export function ConsultationDialog({
                 <p className="flex flex-wrap items-center gap-x-2"><strong className="font-semibold text-[#172033]">諮詢費用：</strong><span>線上 $800／次；現場 $1,000／次</span></p>
                 <p className="flex flex-wrap items-center gap-x-2">
                   <strong className="font-semibold text-[#172033]">付款方式：</strong>
-                  <span>{form.consultationMode === "online" ? "諮詢後付款" : "諮詢後現場付款"}</span>
+                  <span>{form.consultationMode === "online" ? "諮詢後匯款" : "諮詢後現場付款"}</span>
                 </p>
                 <p className="flex flex-wrap items-center gap-x-2">
                   <strong className="font-semibold text-[#172033]">諮詢地點：</strong>
